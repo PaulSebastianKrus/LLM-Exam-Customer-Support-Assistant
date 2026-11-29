@@ -92,6 +92,18 @@ The grounded answer should retrieve the annual-renewal policy, mention the 7-day
 
 Enable **Also generate a no-RAG comparison** in the sidebar to compare the grounded answer with a response generated without AcmeFlow documentation.
 
+## Numerical prediction comparison
+
+The separate regression-versus-RAG exercise predicts daily lemonade orders from daily high temperature. It uses a seeded synthetic dataset, fits scikit-learn linear regression on reference rows, and gives a local Ollama model only the held-out temperature plus the top three retrieved reference examples. Test targets are used only after prediction to calculate mean absolute error.
+
+With Ollama running and the configured chat and embedding models installed, run:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\compare_regression_rag.py
+```
+
+The script prints the measured results and saves the full table, retrieved evidence, raw local-model responses, and discussion to `reports/regression_vs_local_llm_rag.md`. Each run may produce different LLM predictions.
+
 ## 4T prompt strategy
 
 The prompt in `src/prompts.py` explicitly defines:
