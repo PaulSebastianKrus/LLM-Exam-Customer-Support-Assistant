@@ -31,6 +31,8 @@ The optional no-RAG comparison uses the same local model without product documen
 
 The example configuration uses `llama3.2:3b` for chat and `nomic-embed-text` for embeddings. You can change both in `.env` to models available on your machine.
 
+Retrieval behaviour is also configured in `.env`. `RAG_TOP_K` limits how many chunks are searched, `RAG_MIN_SCORE` rejects weak matches, and `RAG_MAX_SCORE_GAP` keeps results close to the strongest match. Keep `ENABLE_NO_RAG_COMPARISON=false` for the normal support interface. Set it to `true` and restart Streamlit when demonstrating the same ticket without retrieved documentation.
+
 ## Installation
 
 From this directory:
@@ -90,7 +92,7 @@ We have not used the workspace since the renewal. Can I receive a refund?
 
 The grounded answer should retrieve the annual-renewal policy, mention the 7-day condition, avoid promising approval, and explain that Billing Operations must review the request.
 
-Enable **Also generate a no-RAG comparison** in the sidebar to compare the grounded answer with a response generated without AcmeFlow documentation.
+For the exam comparison, set `ENABLE_NO_RAG_COMPARISON=true` in `.env` and restart Streamlit. The app will then show a second response generated without AcmeFlow documentation.
 
 ## Numerical prediction comparison
 

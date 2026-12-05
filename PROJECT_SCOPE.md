@@ -32,7 +32,7 @@ The application retrieves the most relevant internal documentation and drafts a 
 - Local LLM answer generation
 - Source citations
 - Current-date context and human-review warnings for risky claims
-- Optional no-RAG comparison for the exam demonstration
+- Optional no-RAG comparison controlled through configuration for the exam demonstration
 
 ## Outside the MVP
 

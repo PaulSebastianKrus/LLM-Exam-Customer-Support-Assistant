@@ -67,33 +67,6 @@ client = OllamaClient(settings.ollama_base_url)
 st.title("AcmeFlow Customer Support Assistant")
 st.caption("A local LLM drafts customer replies from retrieved product documentation and policies.")
 
-with st.sidebar:
-    st.header("RAG settings")
-    top_k = st.slider("Retrieved chunks", min_value=1, max_value=8, value=settings.top_k)
-    min_score = st.slider(
-        "Minimum similarity",
-        min_value=0.0,
-        max_value=1.0,
-        value=settings.min_score,
-        step=0.01,
-    )
-    max_score_gap = st.slider(
-        "Maximum score gap from best match",
-        min_value=0.01,
-        max_value=0.30,
-        value=settings.max_score_gap,
-        step=0.01,
-        help="Removes weak chunks even when they pass the absolute similarity threshold.",
-    )
-    comparison_mode = st.checkbox(
-        "Also generate a no-RAG comparison",
-        value=False,
-        help="Makes a second local LLM call without project documentation for the exam demonstration.",
-    )
-    st.divider()
-    st.write(f"Chat model: `{settings.chat_model}`")
-    st.write(f"Embedding model: `{settings.embed_model}`")
-
 try:
     index, indexed_model = load_index(str(settings.index_path))
 except FileNotFoundError:
@@ -134,9 +107,9 @@ if submitted:
             index,
             settings.embed_model,
             query,
-            top_k,
-            min_score,
-            max_score_gap,
+            settings.top_k,
+            settings.min_score,
+            settings.max_score_gap,
         )
     except (OllamaError, ValueError) as exc:
         st.error(str(exc))
@@ -181,7 +154,7 @@ if submitted:
             if draft_warnings:
                 st.warning("Human review flags:\n\n- " + "\n- ".join(draft_warnings))
 
-            if comparison_mode:
+            if settings.enable_no_rag_comparison:
                 with st.spinner("Generating the no-RAG comparison..."):
                     baseline_prompt = build_user_prompt(
                         subject,
