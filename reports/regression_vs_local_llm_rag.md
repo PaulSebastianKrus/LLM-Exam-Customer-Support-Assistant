@@ -15,11 +15,11 @@ The RAG index contains only the reference observations. For each held-out input,
 
 | High temperature (°C) | Actual orders | Regression prediction | Regression absolute error | LLM + RAG prediction | LLM absolute error |
 |---:|---:|---:|---:|---:|---:|
-| 12 | 65 | 67.61 | 2.61 | 85.00 | 20.00 |
+| 12 | 65 | 67.61 | 2.61 | 83.00 | 18.00 |
 | 20 | 101 | 101.18 | 0.18 | 85.00 | 16.00 |
-| 28 | 137 | 134.75 | 2.25 | 83.00 | 54.00 |
+| 28 | 137 | 134.75 | 2.25 | 95.00 | 42.00 |
 
-Mean absolute error (MAE): regression **1.68 cups**; local LLM + RAG **30.00 cups**.
+Mean absolute error (MAE): regression **1.68 cups**; local LLM + RAG **25.33 cups**.
 
 ## Retrieved evidence and model responses
 
@@ -28,7 +28,7 @@ Mean absolute error (MAE): regression **1.68 cups**; local LLM + RAG **30.00 cup
 - `Reference observation: At a daily high temperature of 10 degrees Celsius, the stand sold 59 cups of lemonade that day.` (cosine similarity 0.883)
 - `Reference observation: At a daily high temperature of 14 degrees Celsius, the stand sold 74 cups of lemonade that day.` (cosine similarity 0.882)
 - `Reference observation: At a daily high temperature of 22 degrees Celsius, the stand sold 110 cups of lemonade that day.` (cosine similarity 0.877)
-- Local model response: `85`
+- Local model response: `83`
 
 ### Test input: 20 °C
 
@@ -41,12 +41,12 @@ Mean absolute error (MAE): regression **1.68 cups**; local LLM + RAG **30.00 cup
 
 - `Reference observation: At a daily high temperature of 26 degrees Celsius, the stand sold 127 cups of lemonade that day.` (cosine similarity 0.900)
 - `Reference observation: At a daily high temperature of 22 degrees Celsius, the stand sold 110 cups of lemonade that day.` (cosine similarity 0.898)
-- `Reference observation: At a daily high temperature of 14 degrees Celsius, the stand sold 74 cups of lemonade that day.` (cosine similarity 0.897)
-- Local model response: `83`
+- `Reference observation: At a daily high temperature of 14 degrees Celsius, the stand sold 74 cups of lemonade that day.` (cosine similarity 0.896)
+- Local model response: `95`
 
 ## Discussion and limitations
 
-In this run, regression's MAE was 1.68 cups compared with 30.00 cups for the local LLM + RAG. Regression fits the deliberately linear relationship using all seven labeled reference rows. The LLM only sees three retrieved examples and is not trained or calibrated to interpolate this numerical relationship, so it produced less accurate estimates.
+In this run, regression's MAE was 1.68 cups compared with 25.33 cups for the local LLM + RAG. Regression fits the deliberately linear relationship using all seven labeled reference rows. The LLM only sees three retrieved examples and is not trained or calibrated to interpolate this numerical relationship, so it produced less accurate estimates.
 
 RAG was useful for exposing which reference examples informed each answer, but it did not make these predictions reliable. Cosine similarity over short numeric descriptions can rank semantically similar wording above numerical closeness; some retrieved temperatures are farther from the query than other available reference rows. A supervised model is preferable when the inputs and target are structured numbers and a stable relationship can be learned from labeled data. An LLM is more suitable when interpreting language-rich context is central and exact numerical prediction is not the main task.
 

@@ -25,55 +25,107 @@ The optional no-RAG comparison uses the same local model without product documen
 ## Prerequisites
 
 - Python 3.12
-- Ollama running locally
-- One Ollama chat model
-- One Ollama embedding model
+- [Ollama](https://ollama.com/download)
+- Git, or a downloaded copy of this repository
 
-The example configuration uses `llama3.2:3b` for chat and `nomic-embed-text` for embeddings. You can change both in `.env` to models available on your machine.
+The default setup uses `llama3.2:3b` for chat and `nomic-embed-text` for embeddings. Both run locally through Ollama.
 
-Retrieval behaviour is also configured in `.env`. `RAG_TOP_K` limits how many chunks are searched, `RAG_MIN_SCORE` rejects weak matches, and `RAG_MAX_SCORE_GAP` keeps results close to the strongest match. Keep `ENABLE_NO_RAG_COMPARISON=false` for the normal support interface. Set it to `true` and restart Streamlit when demonstrating the same ticket without retrieved documentation.
+## Setup guide
 
-## Installation
+### 1. Get the project
 
-From this directory:
+Clone the repository and enter its directory:
+
+```bash
+git clone https://github.com/PaulSebastianKrus/LLM-Exam-Customer-Support-Assistant.git
+cd LLM-Exam-Customer-Support-Assistant
+```
+
+If the project was downloaded as a ZIP file, extract it and open a terminal in the extracted directory instead.
+
+### 2. Create the Python environment
+
+On macOS or Linux:
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Install the models configured in `.env`, for example:
+On Windows PowerShell:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
+```
+
+The dependencies are listed in `requirements.txt`. Activate the virtual environment again whenever opening a new terminal.
+
+### 3. Configure the application
+
+The copied `.env` file contains a runnable local configuration:
+
+```dotenv
+OLLAMA_BASE_URL=http://127.0.0.1:11434
+OLLAMA_CHAT_MODEL=llama3.2:3b
+OLLAMA_EMBED_MODEL=nomic-embed-text
+RAG_TOP_K=4
+RAG_MIN_SCORE=0.30
+RAG_MAX_SCORE_GAP=0.02
+ENABLE_NO_RAG_COMPARISON=false
+APP_TIMEZONE=Europe/Copenhagen
+```
+
+The three `RAG_` values control how many chunks are considered and how weak matches are removed. Keep the supplied values for the reproducible demonstration. Set `ENABLE_NO_RAG_COMPARISON=true` only when demonstrating the same ticket without retrieved documentation. Restart Streamlit after changing `.env`.
+
+### 4. Install and start the local models
+
+Make sure the Ollama application is running. If it is not running as a background application, start its server in a separate terminal:
+
+```bash
+ollama serve
+```
+
+Then pull the models named in `.env`:
 
 ```bash
 ollama pull llama3.2:3b
 ollama pull nomic-embed-text
 ```
 
-Start Ollama if it is not already running:
+### 5. Load the RAG material
 
-```bash
-ollama serve
-```
-
-## Build the RAG index
-
-With the virtual environment active and Ollama running:
+The included source material is stored as Markdown files in `knowledge_base/`. With Ollama running and the Python environment active, create the local vector index:
 
 ```bash
 python scripts/build_index.py
 ```
 
-Rebuild the index whenever the knowledge-base documents or embedding model change.
+This embeds the documents and creates `data/index.json`. The generated index is intentionally excluded from Git because it can be reproduced locally. Rebuild it after changing a knowledge-base file or the embedding model. New RAG material should be added as a Markdown file with descriptive headings before rebuilding.
 
-## Run the application
+### 6. Start the application
 
 ```bash
-streamlit run app.py
+python -m streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit. Enter a ticket, inspect the retrieved evidence, and generate the reply.
+Open the local URL printed in the terminal, normally `http://localhost:8501`.
+
+### 7. Test the project
+
+Run the automated tests from the project directory:
+
+```bash
+python -m pytest
+```
+
+These tests cover document chunking, retrieval ranking and filtering, prompt construction, safety warnings, and the numerical comparison. They do not require Ollama.
+
+For a manual application test, start Ollama and Streamlit, then submit the demonstration ticket below. Confirm that retrieved evidence is shown, the answer cites the AcmeFlow source, and the model does not promise a refund.
 
 ## Suggested demonstration ticket
 
@@ -98,10 +150,10 @@ For the exam comparison, set `ENABLE_NO_RAG_COMPARISON=true` in `.env` and resta
 
 The separate regression-versus-RAG exercise predicts daily lemonade orders from daily high temperature. It uses a seeded synthetic dataset, fits scikit-learn linear regression on reference rows, and gives a local Ollama model only the held-out temperature plus the top three retrieved reference examples. Test targets are used only after prediction to calculate mean absolute error.
 
-With Ollama running and the configured chat and embedding models installed, run:
+With Ollama running, the models installed, and the Python environment active, run:
 
-```powershell
-.\.venv\Scripts\python.exe scripts\compare_regression_rag.py
+```bash
+python scripts/compare_regression_rag.py
 ```
 
 The script prints the measured results and saves the full table, retrieved evidence, raw local-model responses, and discussion to `reports/regression_vs_local_llm_rag.md`. Each run may produce different LLM predictions.
@@ -119,25 +171,22 @@ The prompt also prohibits invented policies, unsupported promises, secret collec
 
 Relative dates such as “Monday” are treated as ambiguous when they affect eligibility. The assistant must request an exact calendar date before claiming that a refund or recovery period has expired. Ticket details are treated as customer-provided rather than verified facts.
 
-## Tests
-
-```bash
-pytest
-```
-
-The unit tests verify heading-aware document chunking, cosine-similarity ranking, relevance filtering, and high-risk draft warnings without requiring Ollama.
-
 ## Project structure
 
 ```text
 app.py                    Streamlit interface and application flow
+requirements.txt          Python dependencies
+.env.example              Local configuration example
 knowledge_base/           Fictional AcmeFlow source material
 scripts/build_index.py    Local embedding and index creation
+scripts/compare_regression_rag.py  Numerical comparison runner
+src/config.py             Environment configuration
 src/documents.py          Markdown chunking
 src/ollama_client.py      Local Ollama API client
 src/rag.py                Vector index and cosine search
 src/prompts.py            4T prompt
 src/quality.py            Deterministic human-review warnings
+src/prediction_experiment.py  Regression and LLM + RAG experiment
 tests/                    Unit tests
 PROJECT_SCOPE.md          Problem, users, value, scope, and demo cases
 ```
