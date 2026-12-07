@@ -1,12 +1,12 @@
-# AcmeFlow Customer Support Assistant
+# Customer Support Assistant
 
-AcmeFlow Customer Support Assistant is an exam MVP that uses a local LLM and retrieval-augmented generation to draft grounded customer-support replies. AcmeFlow is fictional, and its Markdown knowledge base contains exact product limits, refund conditions, security procedures, and troubleshooting steps that a base model cannot reliably know.
+Customer Support Assistant is an exam MVP that uses a local LLM and retrieval-augmented generation to draft grounded customer-support replies. Its fictional Markdown knowledge base contains exact product limits, refund conditions, security procedures, and troubleshooting steps that a base model cannot reliably know.
 
 The support agent enters a ticket, reviews the retrieved evidence, and receives a draft with source citations. The application never sends a message or changes customer data.
 
 ## Why RAG is meaningful
 
-A general model can write a polite support reply, but it cannot know AcmeFlow-specific facts such as the 7-day annual-renewal refund window, 15-minute password-reset expiry, or 7-day workspace recovery period. RAG supplies those facts at answer time and exposes the retrieved evidence for human review.
+A general model can write a polite support reply, but it cannot know the fictional product's specific rules, such as the 7-day annual-renewal refund window, 15-minute password-reset expiry, or 7-day workspace recovery period. RAG supplies those facts at answer time and exposes the retrieved evidence for human review.
 
 The optional no-RAG comparison uses the same local model without product documentation. It helps demonstrate differences in project-specific accuracy, unsupported promises, and citations.
 
@@ -125,7 +125,7 @@ python -m pytest
 
 These tests cover document chunking, retrieval ranking and filtering, prompt construction, safety warnings, and the numerical comparison. They do not require Ollama.
 
-For a manual application test, start Ollama and Streamlit, then submit the demonstration ticket below. Confirm that retrieved evidence is shown, the answer cites the AcmeFlow source, and the model does not promise a refund.
+For a manual application test, start Ollama and Streamlit, then submit the demonstration ticket below. Confirm that retrieved evidence is shown, the answer cites the supplied product documentation, and the model does not promise a refund.
 
 ## Suggested demonstration ticket
 
@@ -144,9 +144,9 @@ We have not used the workspace since the renewal. Can I receive a refund?
 
 The grounded answer should retrieve the annual-renewal policy, mention the 7-day condition, avoid promising approval, and explain that Billing Operations must review the request.
 
-For the exam comparison, set `ENABLE_NO_RAG_COMPARISON=true` in `.env` and restart Streamlit. The app will then show a second response generated without AcmeFlow documentation.
+For the exam comparison, set `ENABLE_NO_RAG_COMPARISON=true` in `.env` and restart Streamlit. The app will then show a second response generated without the product documentation.
 
-## Numerical prediction comparison
+## Lemonade sales prediction: linear regression vs local LLM + RAG
 
 The separate regression-versus-RAG exercise predicts daily lemonade orders from daily high temperature. It uses a seeded synthetic dataset, fits scikit-learn linear regression on reference rows, and gives a local Ollama model only the held-out temperature plus the top three retrieved reference examples. Test targets are used only after prediction to calculate mean absolute error.
 
@@ -163,9 +163,9 @@ The script prints the measured results and saves the full table, retrieved evide
 The prompt in `src/prompts.py` explicitly defines:
 
 - **Traits:** careful, evidence-bound, privacy-conscious, and honest about uncertainty
-- **Task:** draft a reply using retrieved AcmeFlow evidence and add an internal note
+- **Task:** draft a reply using retrieved product evidence and add an internal note
 - **Tone:** calm, empathetic, concise, and accessible
-- **Target:** AcmeFlow customers and the support agents who review drafts
+- **Target:** customers and the support agents who review drafts
 
 The prompt also prohibits invented policies, unsupported promises, secret collection, and claims that an action has already been completed.
 
@@ -177,7 +177,7 @@ Relative dates such as “Monday” are treated as ambiguous when they affect el
 app.py                    Streamlit interface and application flow
 requirements.txt          Python dependencies
 .env.example              Local configuration example
-knowledge_base/           Fictional AcmeFlow source material
+knowledge_base/           Fictional product source material
 scripts/build_index.py    Local embedding and index creation
 scripts/compare_regression_rag.py  Numerical comparison runner
 src/config.py             Environment configuration

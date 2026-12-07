@@ -1,4 +1,4 @@
-# AcmeFlow Customer Support Assistant — MVP scope
+# Customer Support Assistant — MVP scope
 
 ## Problem
 
@@ -6,7 +6,7 @@ Support agents must search across product documentation and policies while respo
 
 ## Intended users
 
-The primary user is a first-line support agent for the fictional AcmeFlow project-management product. The customer receives the final response only after the agent reviews it.
+The primary user is a first-line support agent for a fictional project-management product. The customer receives the final response only after the agent reviews it.
 
 ## Value
 
